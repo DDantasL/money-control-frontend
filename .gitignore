@@ -1,0 +1,36 @@
+# Dependências
+node_modules/
+
+# Build
+dist/
+dist-ssr/
+*.tsbuildinfo
+
+# Variáveis de ambiente (nunca commitar segredos)
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Vercel (config local de deploy)
+.vercel
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Editores / IDEs (arquivos locais)
+.idea/
+*.swp
+*.swo
+*~
+
+# Testes / cobertura (se adicionar no futuro)
+coverage/

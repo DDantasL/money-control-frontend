@@ -1,0 +1,246 @@
+import { DashboardKpiCard } from "@/components/dashboard/DashboardKpiCard";
+import { CardSpendingChart } from "@/components/dashboard/CardSpendingChart";
+import { CategoryDonutChart } from "@/components/dashboard/CategoryDonutChart";
+import { TransactionDetailList } from "@/components/dashboard/TransactionDetailList";
+import { AlertBadge, Card, CardDescription, CardTitle } from "@/components/ui/card";
+import {
+  DataTable,
+  DataTableBody,
+  DataTableCell,
+  DataTableEmpty,
+  DataTableHead,
+  DataTableHeader,
+  DataTableHeadRow,
+  DataTableRow,
+} from "@/components/ui/data-table";
+import { cn, formatCurrency } from "@/lib/utils";
+import type { LimitProgress, MonthlyDashboard } from "@/types/dashboard";
+
+interface MonthlyDashboardViewProps {
+  data: MonthlyDashboard;
+}
+
+const KPI_COLORS = {
+  income: "#2563eb",
+  family: "#7c3aed",
+  personal: "#db2777",
+  total: "#ea580c",
+} as const;
+
+function LimitBar({ item }: { item: LimitProgress }) {
+  const label = item.category ?? "Limite global";
+  const barColor =
+    item.alert_level === "exceeded"
+      ? "bg-destructive"
+      : item.alert_level === "warning"
+        ? "bg-warning"
+        : "bg-primary";
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <p className="font-medium">{label}</p>
+          <p className="text-sm text-muted-foreground">
+            {formatCurrency(item.spent)} de {formatCurrency(item.limit_value)}
+          </p>
+        </div>
+        <AlertBadge variant={item.alert_level} />
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-muted">
+        <div
+          className={cn("h-full rounded-full transition-all", barColor)}
+          style={{ width: `${Math.min(item.percentage, 100)}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export function MonthlyDashboardView({ data }: MonthlyDashboardViewProps) {
+  const cashDifference = data.total_contributions - data.total_spent;
+
+  return (
+    <div className="min-w-0 max-w-full space-y-4 overflow-x-hidden">
+      <section className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        <DashboardKpiCard
+          label="Renda familiar"
+          value={data.total_contributions}
+          hint="Contribuições do mês"
+          accentColor={KPI_COLORS.income}
+        />
+        <DashboardKpiCard
+          label="Gasto via Família"
+          value={data.family_pool_spent}
+          hint="Caixa coletivo"
+          accentColor={KPI_COLORS.family}
+        />
+        <DashboardKpiCard
+          label="Cartão pessoal"
+          value={data.personal_card_spent}
+          hint="Além da contribuição"
+          accentColor={KPI_COLORS.personal}
+        />
+        <DashboardKpiCard
+          label="Gastos totais"
+          value={data.total_spent}
+          hint="Todos os lançamentos"
+          accentColor={KPI_COLORS.total}
+        />
+      </section>
+
+      <Card className="border border-primary/20 p-3">
+        <div className="grid gap-3 md:grid-cols-2">
+          <div>
+            <p className="text-[11px] leading-tight text-muted-foreground">Resto da renda familiar</p>
+            <p
+              className={cn(
+                "mt-0.5 text-lg font-bold leading-tight tracking-tight",
+                data.family_pool_balance >= 0 ? "text-primary" : "text-destructive",
+              )}
+            >
+              {formatCurrency(data.family_pool_balance)}
+            </p>
+            <p className="mt-0.5 text-[10px] leading-tight text-muted-foreground">
+              Renda − Gasto via Família
+            </p>
+          </div>
+
+          <div className="md:border-l md:border-border/70 md:pl-3">
+            <p className="text-[11px] leading-tight text-muted-foreground">Diferença caixa vs gastos</p>
+            <p
+              className={cn(
+                "mt-0.5 text-lg font-bold leading-tight tracking-tight",
+                cashDifference >= 0 ? "text-emerald-600" : "text-destructive",
+              )}
+            >
+              {formatCurrency(cashDifference)}
+            </p>
+            <p
+              className={cn(
+                "mt-0.5 text-[10px] leading-tight",
+                cashDifference >= 0 ? "text-muted-foreground" : "text-destructive/80",
+              )}
+            >
+              {cashDifference >= 0 ? "Mês dentro da renda" : "Gastos acima da renda"}
+            </p>
+          </div>
+        </div>
+      </Card>
+
+      <section className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <Card className="min-w-0 overflow-hidden">
+          <CardTitle>Gastos por categoria</CardTitle>
+          <CardDescription>Distribuição percentual no mês</CardDescription>
+          <div className="mt-2">
+            <CategoryDonutChart
+              categories={data.spending_by_category}
+              totalSpent={data.total_spent}
+            />
+          </div>
+        </Card>
+
+        <Card className="min-w-0 overflow-hidden">
+          <CardTitle>Gastos por cartão</CardTitle>
+          <CardDescription>Total passado em cada cartão</CardDescription>
+          <div className="mt-2">
+            <CardSpendingChart cards={data.spending_by_card} />
+          </div>
+        </Card>
+      </section>
+
+      <section>
+        <Card>
+          <CardTitle>Limites de atenção</CardTitle>
+          <CardDescription>Alertas em 80% (amarelo) e acima de 100% (vermelho)</CardDescription>
+          <div className="mt-4 space-y-4">
+            {data.limit_progress.map((item) => (
+              <LimitBar key={item.category ?? "global"} item={item} />
+            ))}
+            {data.limit_progress.length === 0 && (
+              <p className="text-sm text-muted-foreground">
+                Cadastre limites na aba <strong>Limites</strong>.
+              </p>
+            )}
+          </div>
+        </Card>
+      </section>
+
+      <section className="grid gap-4 xl:grid-cols-2">
+        <Card>
+          <CardTitle>Balanço por membro</CardTitle>
+          <CardDescription>
+            Saldo = Contribuição + Adiantou no cartão pessoal (pelos outros) − Parte individual em
+            cartões pessoais
+          </CardDescription>
+          <div className="mt-3">
+            <DataTable>
+              <DataTableHeader>
+                <DataTableHeadRow>
+                  <DataTableHead>Membro</DataTableHead>
+                  <DataTableHead>Contribuição</DataTableHead>
+                  <DataTableHead>Adiantou</DataTableHead>
+                  <DataTableHead>Gastos</DataTableHead>
+                  <DataTableHead>Saldo</DataTableHead>
+                </DataTableHeadRow>
+              </DataTableHeader>
+              <DataTableBody>
+                {data.member_balances.map((member) => (
+                  <DataTableRow key={member.user_id}>
+                    <DataTableCell className="font-medium">{member.user_name}</DataTableCell>
+                    <DataTableCell className="whitespace-nowrap">
+                      {formatCurrency(member.actual_contribution)}
+                    </DataTableCell>
+                    <DataTableCell className="whitespace-nowrap">
+                      {formatCurrency(member.card_spent_for_others)}
+                    </DataTableCell>
+                    <DataTableCell className="whitespace-nowrap">
+                      {formatCurrency(member.individual_expenses)}
+                    </DataTableCell>
+                    <DataTableCell
+                      className={cn(
+                        "whitespace-nowrap font-semibold",
+                        member.balance >= 0 ? "text-emerald-600" : "text-red-600",
+                      )}
+                    >
+                      {formatCurrency(member.balance)}
+                    </DataTableCell>
+                  </DataTableRow>
+                ))}
+                {data.member_balances.length === 0 && (
+                  <DataTableEmpty colSpan={5}>Cadastre membros na aba Membros.</DataTableEmpty>
+                )}
+              </DataTableBody>
+            </DataTable>
+          </div>
+        </Card>
+
+        <Card>
+          <CardTitle>Quem deve quem</CardTitle>
+          <CardDescription>
+            Dívidas de cartão pessoal — quem consumiu no cartão de outro deve reembolsá-lo
+          </CardDescription>
+          <ul className="mt-4 space-y-3">
+            {data.transfer_suggestions.map((transfer) => (
+              <li
+                key={`${transfer.from_user_id}-${transfer.to_user_id}-${transfer.amount}`}
+                className="rounded-xl border border-border/70 bg-muted/30 px-4 py-3 text-sm"
+              >
+                <span className="font-medium">{transfer.from_user_name}</span> deve pagar{" "}
+                <span className="font-semibold text-primary">
+                  {formatCurrency(transfer.amount)}
+                </span>{" "}
+                para <span className="font-medium">{transfer.to_user_name}</span>
+              </li>
+            ))}
+            {data.transfer_suggestions.length === 0 && (
+              <li className="text-sm text-muted-foreground">Nenhuma transferência necessária.</li>
+            )}
+          </ul>
+        </Card>
+      </section>
+
+      <TransactionDetailList transactions={data.transaction_details ?? []} />
+    </div>
+  );
+}
