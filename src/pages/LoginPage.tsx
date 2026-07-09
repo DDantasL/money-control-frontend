@@ -82,7 +82,6 @@ export function LoginPage() {
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              placeholder="voce@email.com"
             />
           </div>
 
@@ -96,7 +95,6 @@ export function LoginPage() {
               minLength={8}
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              placeholder="Mínimo 8 caracteres, com letra e número"
             />
           </div>
 

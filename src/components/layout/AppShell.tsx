@@ -20,6 +20,19 @@ import { cn } from "@/lib/utils";
 
 export type AppTab = "dashboard" | "members" | "cards" | "transactions" | "budgets" | "limits";
 
+function BrandMark({ className }: { className?: string }) {
+  return (
+    <div
+      className={cn(
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary",
+        className,
+      )}
+    >
+      <Wallet className="h-5 w-5" />
+    </div>
+  );
+}
+
 const NAV_ITEMS: { id: AppTab; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { id: "members", label: "Membros", icon: Users },
@@ -94,9 +107,7 @@ export function AppShell({ activeTab, onTabChange, children }: AppShellProps) {
         <div className="border-b border-border/70 px-5 py-5">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                <Wallet className="h-5 w-5" />
-              </div>
+              <BrandMark className="h-10 w-10" />
               <div>
                 <p className="text-sm font-bold leading-tight text-foreground">Money Control</p>
                 <p className="text-xs text-muted-foreground">Controle financeiro</p>
@@ -165,6 +176,7 @@ export function AppShell({ activeTab, onTabChange, children }: AppShellProps) {
           >
             <Menu className="h-5 w-5" />
           </button>
+          <BrandMark />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold text-foreground">Money Control</p>
             <p className="truncate text-xs capitalize text-muted-foreground">
