@@ -64,6 +64,11 @@ export interface TransferSuggestion {
   amount: number;
 }
 
+export interface PaymentChecklistStatus {
+  paid_card_ids: number[];
+  paid_transaction_ids: number[];
+}
+
 export interface MonthlyDashboard {
   month_year: string;
   total_spent: number;
@@ -77,4 +82,5 @@ export interface MonthlyDashboard {
   limit_progress: LimitProgress[];
   member_balances: MemberBalance[];
   transfer_suggestions: TransferSuggestion[];
+  payment_checklist: PaymentChecklistStatus;
 }

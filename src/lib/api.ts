@@ -101,6 +101,10 @@ function normalizeDashboard(raw: MonthlyDashboard): MonthlyDashboard {
       ...item,
       amount: toNumber(item.amount as string | number),
     })),
+    payment_checklist: {
+      paid_card_ids: raw.payment_checklist?.paid_card_ids ?? [],
+      paid_transaction_ids: raw.payment_checklist?.paid_transaction_ids ?? [],
+    },
   };
 }
 
@@ -266,6 +270,23 @@ export const api = {
 
   getDashboard: async (monthYear: string) =>
     normalizeDashboard(await request<MonthlyDashboard>(`/dashboard/${monthYear}`)),
+
+  upsertPaymentChecklist: (payload: {
+    month_year: string;
+    card_id?: number | null;
+    transaction_id?: number | null;
+    checked: boolean;
+  }) =>
+    request<{
+      id: number;
+      month_year: string;
+      card_id: number | null;
+      transaction_id: number | null;
+      checked: boolean;
+    }>("/payment-checklist", {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    }),
 
   getRecurringPayments: () => request<RecurringPayment[]>("/recurring-payments"),
 

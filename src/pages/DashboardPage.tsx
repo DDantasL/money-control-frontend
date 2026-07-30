@@ -4,7 +4,7 @@ import { MonthlyDashboardView } from "@/components/dashboard/MonthlyDashboard";
 import { Alert } from "@/components/ui/alert";
 import { useMonthYear } from "@/context/MonthContext";
 import { api } from "@/lib/api";
-import type { MonthlyDashboard } from "@/types/dashboard";
+import type { MonthlyDashboard, PaymentChecklistStatus } from "@/types/dashboard";
 
 export function DashboardPage() {
   const { monthYear } = useMonthYear();
@@ -29,6 +29,10 @@ export function DashboardPage() {
     void load();
   }, [monthYear]);
 
+  function handleChecklistChange(next: PaymentChecklistStatus) {
+    setData((current) => (current ? { ...current, payment_checklist: next } : current));
+  }
+
   if (loading) {
     return <p className="text-sm text-muted-foreground">Carregando dashboard...</p>;
   }
@@ -45,5 +49,5 @@ export function DashboardPage() {
     return <Alert variant="info">Nenhum dado disponível para este mês.</Alert>;
   }
 
-  return <MonthlyDashboardView data={data} />;
+  return <MonthlyDashboardView data={data} onChecklistChange={handleChecklistChange} />;
 }

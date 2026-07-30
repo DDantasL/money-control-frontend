@@ -14,10 +14,11 @@ import {
   DataTableRow,
 } from "@/components/ui/data-table";
 import { cn, formatCurrency } from "@/lib/utils";
-import type { LimitProgress, MonthlyDashboard } from "@/types/dashboard";
+import type { LimitProgress, MonthlyDashboard, PaymentChecklistStatus } from "@/types/dashboard";
 
 interface MonthlyDashboardViewProps {
   data: MonthlyDashboard;
+  onChecklistChange: (next: PaymentChecklistStatus) => void;
 }
 
 const KPI_COLORS = {
@@ -57,7 +58,7 @@ function LimitBar({ item }: { item: LimitProgress }) {
   );
 }
 
-export function MonthlyDashboardView({ data }: MonthlyDashboardViewProps) {
+export function MonthlyDashboardView({ data, onChecklistChange }: MonthlyDashboardViewProps) {
   const cashDifference = data.total_contributions - data.total_spent;
 
   return (
@@ -240,7 +241,14 @@ export function MonthlyDashboardView({ data }: MonthlyDashboardViewProps) {
         </Card>
       </section>
 
-      <TransactionDetailList transactions={data.transaction_details ?? []} />
+      <TransactionDetailList
+        monthYear={data.month_year}
+        transactions={data.transaction_details ?? []}
+        paymentChecklist={
+          data.payment_checklist ?? { paid_card_ids: [], paid_transaction_ids: [] }
+        }
+        onChecklistChange={onChecklistChange}
+      />
     </div>
   );
 }
