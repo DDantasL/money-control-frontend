@@ -35,6 +35,14 @@ export interface MonthlyBudget {
   actual_contribution: string | number;
 }
 
+export interface ContributionExtra {
+  id: number;
+  user_id: number;
+  month_year: string;
+  amount: string | number;
+  created_at: string;
+}
+
 export interface TransactionSplitInput {
   user_id: number;
   split_value: string | number;

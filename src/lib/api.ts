@@ -1,5 +1,5 @@
 import type { MonthlyDashboard } from "@/types/dashboard";
-import type { Account, AuthStatus, MonthlyBudget, PaymentCard, RecurringContribution, RecurringPayment, SpendingLimit, TokenResponse, Transaction, TransactionDetail, User } from "@/types/api";
+import type { Account, AuthStatus, ContributionExtra, MonthlyBudget, PaymentCard, RecurringContribution, RecurringPayment, SpendingLimit, TokenResponse, Transaction, TransactionDetail, User } from "@/types/api";
 
 class ApiError extends Error {
   constructor(message: string) {
@@ -162,6 +162,29 @@ export const api = {
 
   deleteBudget: (budgetId: number) =>
     request<void>(`/budgets/${budgetId}`, { method: "DELETE" }),
+
+  getContributionExtras: async (monthYear: string) => {
+    const items = await request<ContributionExtra[]>(
+      `/contribution-extras?month_year=${monthYear}`,
+    );
+    return items.map((item) => ({
+      ...item,
+      amount: toNumber(item.amount as string | number),
+    }));
+  },
+
+  createContributionExtra: (payload: {
+    user_id: number;
+    month_year: string;
+    amount: string;
+  }) =>
+    request<ContributionExtra>("/contribution-extras", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  deleteContributionExtra: (extraId: number) =>
+    request<void>(`/contribution-extras/${extraId}`, { method: "DELETE" }),
 
   getRecurringContributions: () => request<RecurringContribution[]>("/recurring-contributions"),
 
