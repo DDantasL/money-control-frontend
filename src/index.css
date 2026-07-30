@@ -29,3 +29,47 @@
     font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
   }
 }
+
+@layer utilities {
+  @keyframes login-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes login-rise {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes login-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-4px);
+    }
+  }
+
+  .animate-login-fade {
+    animation: login-fade 0.4s ease-out both;
+  }
+
+  .animate-login-rise {
+    animation: login-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-login-float {
+    animation: login-float 4s ease-in-out infinite;
+  }
+}
