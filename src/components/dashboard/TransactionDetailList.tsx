@@ -222,6 +222,7 @@ export function TransactionDetailList({
           <CardTitle>Lançamentos detalhados</CardTitle>
           <CardDescription>
             Marque a fatura do cartão como paga. Em Família — Caixa, marque cada item.
+            Gastos previstos aparecem sem checkbox.
           </CardDescription>
         </div>
         <div className="w-full sm:w-72">
@@ -244,11 +245,12 @@ export function TransactionDetailList({
             const cardTotal = items.reduce((acc, tx) => acc + tx.installment_amount, 0);
             const cardId = items[0]?.card_id;
             const isFamilyCaixaGroup = Boolean(items[0]?.paid_from_family_pool);
+            const payableItems = items.filter((tx) => !tx.is_planned);
             const cardPaid = cardId != null && paidCards.has(cardId);
             const paidItemCount = isFamilyCaixaGroup
-              ? items.filter((tx) => paidTransactions.has(tx.id)).length
+              ? payableItems.filter((tx) => paidTransactions.has(tx.id)).length
               : cardPaid
-                ? items.length
+                ? payableItems.length
                 : 0;
 
             return (
@@ -256,7 +258,7 @@ export function TransactionDetailList({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="text-sm font-semibold text-primary">{cardLabel}</h4>
                   <div className="flex flex-wrap items-center gap-3">
-                    {!isFamilyCaixaGroup && cardId != null && (
+                    {!isFamilyCaixaGroup && cardId != null && payableItems.length > 0 && (
                       <ChecklistCheckbox
                         checked={cardPaid}
                         disabled={pendingKeys.has(`card:${cardId}`)}
@@ -265,9 +267,11 @@ export function TransactionDetailList({
                         onChange={(checked) => void toggleCardPaid(cardId, checked)}
                       />
                     )}
-                    <span className="text-xs text-muted-foreground">
-                      {paidItemCount}/{items.length} pagos
-                    </span>
+                    {payableItems.length > 0 && (
+                      <span className="text-xs text-muted-foreground">
+                        {paidItemCount}/{payableItems.length} pagos
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -287,25 +291,36 @@ export function TransactionDetailList({
                   </DataTableHeader>
                   <DataTableBody>
                     {items.map((tx) => {
-                      const itemPaid = isFamilyCaixaGroup
-                        ? paidTransactions.has(tx.id)
-                        : cardPaid;
+                      const itemPaid = tx.is_planned
+                        ? false
+                        : isFamilyCaixaGroup
+                          ? paidTransactions.has(tx.id)
+                          : cardPaid;
                       return (
                         <DataTableRow
                           key={tx.id}
-                          className={cn(itemPaid && "bg-emerald-50/50")}
+                          className={cn(
+                            itemPaid && "bg-emerald-50/50",
+                            tx.is_planned && "bg-amber-50/40",
+                          )}
                         >
                           {isFamilyCaixaGroup && (
                             <DataTableCell className="w-[6.5rem]">
-                              <ChecklistCheckbox
-                                checked={itemPaid}
-                                disabled={pendingKeys.has(`tx:${tx.id}`)}
-                                label="Pagar"
-                                checkedLabel="Pago"
-                                onChange={(checked) =>
-                                  void toggleTransactionPaid(tx.id, checked)
-                                }
-                              />
+                              {tx.is_planned ? (
+                                <span className="text-xs font-medium text-amber-800">
+                                  Previsto
+                                </span>
+                              ) : (
+                                <ChecklistCheckbox
+                                  checked={itemPaid}
+                                  disabled={pendingKeys.has(`tx:${tx.id}`)}
+                                  label="Pagar"
+                                  checkedLabel="Pago"
+                                  onChange={(checked) =>
+                                    void toggleTransactionPaid(tx.id, checked)
+                                  }
+                                />
+                              )}
                             </DataTableCell>
                           )}
                           <DataTableCell className="w-[6rem] whitespace-nowrap text-muted-foreground">
@@ -313,6 +328,11 @@ export function TransactionDetailList({
                           </DataTableCell>
                           <DataTableCell className="w-[16rem] font-medium">
                             {tx.description}
+                            {tx.is_planned && (
+                              <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800">
+                                Previsto
+                              </span>
+                            )}
                           </DataTableCell>
                           <DataTableCell className="w-[9rem]">
                             <CategoryPill category={tx.category} />

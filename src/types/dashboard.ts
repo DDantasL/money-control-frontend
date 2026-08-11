@@ -36,6 +36,7 @@ export interface TransactionDetail {
   paid_by_user_id: number;
   paid_by_user_name: string;
   paid_from_family_pool: boolean;
+  is_planned?: boolean;
   splits: TransactionSplitDetail[];
 }
 

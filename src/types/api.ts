@@ -64,6 +64,7 @@ export interface Transaction {
   card_id: number;
   parent_transaction_id: number | null;
   recurring_payment_id?: number | null;
+  is_planned?: boolean;
 }
 
 export interface TransactionDetail extends Transaction {
@@ -93,4 +94,5 @@ export interface RecurringPayment {
   card_id: number;
   day_of_month: number;
   active: boolean;
+  is_planned?: boolean;
 }

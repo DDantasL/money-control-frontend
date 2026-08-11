@@ -36,6 +36,7 @@ interface TransactionEditPayload {
   category: string;
   transaction_date: string;
   card_id: number;
+  is_planned: boolean;
   splits: { user_id: number; split_value: string }[];
 }
 
@@ -74,6 +75,7 @@ export function TransactionsPage() {
   const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
   const [customSplits, setCustomSplits] = useState<Record<number, string>>({});
   const [isRecurringMonthly, setIsRecurringMonthly] = useState(false);
+  const [isPlanned, setIsPlanned] = useState(false);
 
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [listLoading, setListLoading] = useState(true);
@@ -228,6 +230,7 @@ export function TransactionsPage() {
     setSelectedUserIds(members.map((user) => user.id));
     setCustomSplits({});
     setIsRecurringMonthly(false);
+    setIsPlanned(false);
     if (familyCards[0] ?? personalCards[0]) {
       setCardId(String((familyCards[0] ?? personalCards[0]).id));
     }
@@ -276,6 +279,7 @@ export function TransactionsPage() {
       setTransactionDate(detail.transaction_date);
       setInstallments(String(detail.total_installments));
       setCardId(String(detail.card_id));
+      setIsPlanned(Boolean(detail.is_planned));
       setSplitEqually(isEqual || fullSplits.length <= 1);
       setSelectedUserIds(splitUserIds);
       setCustomSplits(
@@ -333,6 +337,7 @@ export function TransactionsPage() {
       category,
       transaction_date: transactionDate,
       card_id: Number.parseInt(cardId, 10),
+      is_planned: isPlanned,
       splits: resolvedSplits,
     };
 
@@ -362,12 +367,14 @@ export function TransactionsPage() {
             category: payload.category,
             card_id: payload.card_id,
             day_of_month: Number.parseInt(transactionDate.split("-")[2] ?? "1", 10),
+            is_planned: payload.is_planned,
           },
           monthYear,
         );
         setDescription("");
         setTotalValue("");
         setIsRecurringMonthly(false);
+        setIsPlanned(false);
         setMessage("Pagamento fixo cadastrado. Será lançado todo mês.");
       } else {
         await api.createTransaction({
@@ -376,7 +383,12 @@ export function TransactionsPage() {
         });
         setDescription("");
         setTotalValue("");
-        setMessage("Transação registrada com sucesso.");
+        setIsPlanned(false);
+        setMessage(
+          payload.is_planned
+            ? "Gasto previsto registrado (sem checklist de pagamento)."
+            : "Transação registrada com sucesso.",
+        );
       }
       await loadTransactions();
     } catch (err) {
@@ -721,12 +733,30 @@ export function TransactionsPage() {
                   setIsRecurringMonthly(e.target.checked);
                   if (e.target.checked) setInstallments("1");
                 }}
+                disabled={loadingEdit}
               />
               <Label htmlFor="recurringMonthly">
                 Pagamento fixo mensual (ex: aluguel, condomínio)
               </Label>
             </div>
           )}
+
+          <div className="flex items-center gap-2 rounded-lg border border-amber-200 bg-amber-50/60 p-3">
+            <input
+              id="isPlanned"
+              type="checkbox"
+              checked={isPlanned}
+              onChange={(e) => setIsPlanned(e.target.checked)}
+              disabled={loadingEdit}
+            />
+            <div>
+              <Label htmlFor="isPlanned">Gasto previsto</Label>
+              <p className="text-xs text-muted-foreground">
+                Entra nos totais do mês, mas sem checkbox de pagamento — só um
+                lançamento planejado.
+              </p>
+            </div>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -898,7 +928,9 @@ export function TransactionsPage() {
                 ? "Salvar alterações"
                 : isRecurringMonthly
                   ? "Cadastrar fixo mensal"
-                  : "Registrar transação"}
+                  : isPlanned
+                    ? "Registrar gasto previsto"
+                    : "Registrar transação"}
           </Button>
             {editingId && (
               <Button type="button" variant="outline" onClick={resetForm} disabled={submitting}>
@@ -995,6 +1027,11 @@ export function TransactionsPage() {
                       {tx.recurring_payment_id && (
                         <span className="ml-2 rounded bg-primary/10 px-1.5 py-0.5 text-xs text-primary">
                           Fixo
+                        </span>
+                      )}
+                      {tx.is_planned && (
+                        <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-800">
+                          Previsto
                         </span>
                       )}
                     </p>

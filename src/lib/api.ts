@@ -244,6 +244,7 @@ export const api = {
     transaction_date: string;
     total_installments: number;
     card_id: number;
+    is_planned?: boolean;
     splits: { user_id: number; split_value: string }[];
   }) =>
     request<Transaction[]>("/transactions", {
@@ -272,6 +273,7 @@ export const api = {
       category: string;
       transaction_date: string;
       card_id: number;
+      is_planned?: boolean;
       splits: { user_id: number; split_value: string }[];
     },
     options?: {
@@ -323,6 +325,7 @@ export const api = {
       category: string;
       card_id: number;
       day_of_month: number;
+      is_planned?: boolean;
     },
     monthYear?: string,
   ) =>
