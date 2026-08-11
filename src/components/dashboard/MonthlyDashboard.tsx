@@ -171,7 +171,7 @@ export function MonthlyDashboardView({ data, onChecklistChange }: MonthlyDashboa
         <Card>
           <CardTitle>Balanço por membro</CardTitle>
           <CardDescription>
-            Saldo = Contribuição + Adiantou no cartão pessoal (pelos outros) − Parte individual em
+            Contribuição, quanto adiantou no cartão pessoal pelos outros e a parte individual em
             cartões pessoais
           </CardDescription>
           <div className="mt-3">
@@ -182,7 +182,6 @@ export function MonthlyDashboardView({ data, onChecklistChange }: MonthlyDashboa
                   <DataTableHead>Contribuição</DataTableHead>
                   <DataTableHead>Adiantou</DataTableHead>
                   <DataTableHead>Gastos</DataTableHead>
-                  <DataTableHead>Saldo</DataTableHead>
                 </DataTableHeadRow>
               </DataTableHeader>
               <DataTableBody>
@@ -198,18 +197,10 @@ export function MonthlyDashboardView({ data, onChecklistChange }: MonthlyDashboa
                     <DataTableCell className="whitespace-nowrap">
                       {formatCurrency(member.individual_expenses)}
                     </DataTableCell>
-                    <DataTableCell
-                      className={cn(
-                        "whitespace-nowrap font-semibold",
-                        member.balance >= 0 ? "text-emerald-600" : "text-red-600",
-                      )}
-                    >
-                      {formatCurrency(member.balance)}
-                    </DataTableCell>
                   </DataTableRow>
                 ))}
                 {data.member_balances.length === 0 && (
-                  <DataTableEmpty colSpan={5}>Cadastre membros na aba Membros.</DataTableEmpty>
+                  <DataTableEmpty colSpan={4}>Cadastre membros na aba Membros.</DataTableEmpty>
                 )}
               </DataTableBody>
             </DataTable>
