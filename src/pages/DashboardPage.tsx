@@ -1,9 +1,17 @@
 import { useEffect, useState } from "react";
+import { Download } from "lucide-react";
 
 import { MonthlyDashboardView } from "@/components/dashboard/MonthlyDashboard";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { ChoiceDialog } from "@/components/ui/choice-dialog";
 import { useMonthYear } from "@/context/MonthContext";
 import { api } from "@/lib/api";
+import {
+  exportDashboardReport,
+  type DashboardExportFormat,
+} from "@/lib/exportDashboardReport";
 import type { MonthlyDashboard, PaymentChecklistStatus } from "@/types/dashboard";
 
 export function DashboardPage() {
@@ -11,6 +19,7 @@ export function DashboardPage() {
   const [data, setData] = useState<MonthlyDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -33,21 +42,62 @@ export function DashboardPage() {
     setData((current) => (current ? { ...current, payment_checklist: next } : current));
   }
 
-  if (loading) {
-    return <p className="text-sm text-muted-foreground">Carregando dashboard...</p>;
+  function handleExport(format: DashboardExportFormat) {
+    if (!data) return;
+    exportDashboardReport(data, format);
+    setExportOpen(false);
   }
 
-  if (error) {
-    return (
-      <Alert variant="error">
-        {error}. Verifique se o backend está rodando e se o PostgreSQL está ativo.
-      </Alert>
-    );
-  }
+  const exportButton = (
+    <Button
+      type="button"
+      variant="outline"
+      className="w-full gap-2 sm:w-auto"
+      disabled={!data}
+      onClick={() => setExportOpen(true)}
+    >
+      <Download className="h-4 w-4" />
+      Exportar relatório
+    </Button>
+  );
 
-  if (!data) {
-    return <Alert variant="info">Nenhum dado disponível para este mês.</Alert>;
-  }
+  return (
+    <>
+      <PageHeader title="Dashboard" actions={exportButton} />
 
-  return <MonthlyDashboardView data={data} onChecklistChange={handleChecklistChange} />;
+      {loading && <p className="text-sm text-muted-foreground">Carregando dashboard...</p>}
+
+      {error && (
+        <Alert variant="error">
+          {error}. Verifique se o backend está rodando e se o PostgreSQL está ativo.
+        </Alert>
+      )}
+
+      {!loading && !error && !data && (
+        <Alert variant="info">Nenhum dado disponível para este mês.</Alert>
+      )}
+
+      {data && <MonthlyDashboardView data={data} onChecklistChange={handleChecklistChange} />}
+
+      <ChoiceDialog<DashboardExportFormat>
+        open={exportOpen}
+        title="Exportar relatório"
+        description="Escolha o formato do relatório deste mês."
+        options={[
+          {
+            value: "pdf",
+            label: "PDF",
+            description: "Abre o relatório formatado para imprimir ou salvar como PDF.",
+          },
+          {
+            value: "csv",
+            label: "Planilha CSV",
+            description: "Baixa os dados do mês para abrir no Excel ou Google Sheets.",
+          },
+        ]}
+        onChoose={handleExport}
+        onCancel={() => setExportOpen(false)}
+      />
+    </>
+  );
 }

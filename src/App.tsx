@@ -28,7 +28,7 @@ function AppContent() {
 
   return (
     <AppShell activeTab={activeTab} onTabChange={setActiveTab}>
-      <PageHeader title={PAGE_TITLES[activeTab]} />
+      {activeTab !== "dashboard" && <PageHeader title={PAGE_TITLES[activeTab]} />}
       {activeTab === "dashboard" && <DashboardPage />}
       {activeTab === "members" && <MembersPage />}
       {activeTab === "cards" && <CardsPage />}

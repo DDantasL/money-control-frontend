@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { useMonthYear } from "@/context/MonthContext";
 import { formatMonthYear } from "@/lib/utils";
@@ -20,9 +21,15 @@ interface PageHeaderProps {
   title: string;
   description?: string;
   showMonthPicker?: boolean;
+  actions?: ReactNode;
 }
 
-export function PageHeader({ title, description, showMonthPicker = true }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  description,
+  showMonthPicker = true,
+  actions,
+}: PageHeaderProps) {
   const { monthYear, setMonthYear } = useMonthYear();
   const subtitle =
     description ??
@@ -35,27 +42,32 @@ export function PageHeader({ title, description, showMonthPicker = true }: PageH
         <p className="mt-1 text-sm capitalize text-muted-foreground">{subtitle}</p>
       </div>
 
-      {showMonthPicker && (
-        <div className="flex w-full items-center gap-1 rounded-xl border bg-card px-2 py-1.5 shadow-sm sm:w-auto">
-          <button
-            type="button"
-            onClick={() => setMonthYear(shiftMonth(monthYear, -1))}
-            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label="Mês anterior"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <span className="min-w-0 flex-1 text-center text-sm font-medium capitalize text-foreground sm:min-w-[9.5rem] sm:flex-none">
-            {formatMonthYear(monthYear)}
-          </span>
-          <button
-            type="button"
-            onClick={() => setMonthYear(shiftMonth(monthYear, 1))}
-            className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            aria-label="Próximo mês"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </button>
+      {(showMonthPicker || actions) && (
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          {actions}
+          {showMonthPicker && (
+            <div className="flex w-full items-center gap-1 rounded-xl border bg-card px-2 py-1.5 shadow-sm sm:w-auto">
+              <button
+                type="button"
+                onClick={() => setMonthYear(shiftMonth(monthYear, -1))}
+                className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label="Mês anterior"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className="min-w-0 flex-1 text-center text-sm font-medium capitalize text-foreground sm:min-w-[9.5rem] sm:flex-none">
+                {formatMonthYear(monthYear)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setMonthYear(shiftMonth(monthYear, 1))}
+                className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                aria-label="Próximo mês"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>
